@@ -763,14 +763,20 @@ function bar(x,y,w,h,f,c){cx.fillStyle=INKC;cx.fillRect(x-2.5,y-2.5,w+5,h+5);cx.
 
 function star(x,y,r,n,c){cx.beginPath();for(let i=0;i<n*2;i++){const a=Math.PI*i/n,rr=i%2?r*.55:r;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.closePath();cx.fillStyle=c;cx.fill();cx.strokeStyle=INKC;cx.lineWidth=3;cx.stroke()}
 
+/* painted stage backdrops: assets/bg-<name>.webp, one per biome; falls back to the drawn sky if a file is missing */
+const BGIMG=['meadow','volcano','ice','abyss'].map(n=>{const i=new Image();i.src=`assets/bg-${n}.webp`;return i});
+function backdrop(b,gy){const i=BGIMG[BIOMES.indexOf(b)];if(!i||!i.complete||!i.naturalWidth)return false;
+ const sc=Math.max((W+40)/i.naturalWidth,(gy+20)/i.naturalHeight),w=i.naturalWidth*sc,h=i.naturalHeight*sc,
+ room=w-W-40,q=room>0?(G.scroll*.06)%(2*room):0,pan=q>room?2*room-q:q;cx.drawImage(i,-20-pan,gy+2-h,w,h);return true}
 function draw(){
  const t=G.time,b=G.mode==='dg'?BIOMES[DG[G.dg.i].b]:biome(),s=H/420,gy=H*.76;
  cx.save();if(G.shake>0)cx.translate((R()-.5)*G.shake*14,(R()-.5)*G.shake*10);
  let g=cx.createLinearGradient(0,0,0,gy);g.addColorStop(0,b.sky[0]);g.addColorStop(.6,b.sky[1]);g.addColorStop(1,b.sky[2]);cx.fillStyle=g;cx.fillRect(-20,-20,W+40,H+40);
+ if(!backdrop(b,gy)){
  skyDeco(b,t,s,gy);
- ridge(b.far,gy-H*.06,H*.4,.12,1.3,s,true);
+ ridge(b.far,gy-H*.06,H*.4,.12,1.3,s,true);}
  g=cx.createLinearGradient(0,gy-H*.22,0,gy);g.addColorStop(0,b.glow+'00');g.addColorStop(1,b.glow+'66');cx.fillStyle=g;cx.fillRect(0,gy-H*.22,W,H*.22);
- ridge(b.mid,gy+2,H*.24,.35,4.2,s,true);
+ if(!BGIMG[BIOMES.indexOf(b)]?.naturalWidth)ridge(b.mid,gy+2,H*.24,.35,4.2,s,true);
  g=cx.createLinearGradient(0,gy,0,H);g.addColorStop(0,b.gr[0]);g.addColorStop(1,b.gr[1]);cx.fillStyle=g;cx.fillRect(-20,gy,W+40,H-gy+20);
  cx.fillStyle=INKC;cx.fillRect(-20,gy-1,W+40,3);
  groundDeco(b,t,s,gy);
